@@ -17,6 +17,7 @@
 #include "activities/util/ConfirmationActivity.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
+#include "util/BookCacheUtils.h"
 #include "util/SleepImages.h"
 
 namespace {
@@ -451,6 +452,7 @@ void BmpViewerActivity::doSetSleepCover() {
   }
 
   if (success) {
+    sleepImageChanged(destination);
     if (!transparentMode) SETTINGS.sleepScreen = CrossPointSettings::SLEEP_SCREEN_MODE::CUSTOM;
     // A pin is drawn before the root sleep image, so the copy only shows once it is cleared.
     if (!APP_STATE.pinnedSleepImage.empty()) {

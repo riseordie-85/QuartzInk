@@ -108,6 +108,13 @@ namespace textsettings {
   struct PreviewLayout {};
 """ + preview_caption + r"""
 }
+// QuartzInk's segment tabs are off here: this checks the built-in themes' tab bar.
+namespace QuartzChrome {
+inline bool active() { return false; }
+template <typename... Args> void paintSegmentTabs(Args&&...) {}
+template <typename... Args> fui::Rect segmentRect(Args&&...) { return {}; }
+inline fui::StyleSet rowStyles() { return {}; }
+}
 struct UiTabListActivity {
   struct { bool touch = false; bool hasTouch() const { return touch; } } mappedInput;
   int tabPillMaxPad = 0, selected = 0;
