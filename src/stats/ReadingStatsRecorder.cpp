@@ -28,13 +28,11 @@ bool hasStatsFile(const std::string& cachePath) {
   return Storage.exists((cachePath + "/stats_v5.bin").c_str()) || Storage.exists((cachePath + "/stats.bin").c_str());
 }
 
-bool trackingOn(const std::string& cachePath) { return !cachePath.empty() && historyAllowed(cachePath); }
+bool trackingOn(const std::string& cachePath) {
+  return !cachePath.empty() && SETTINGS.shouldTrackReadingStats() && BookStatsTracking::isBookEnabled(cachePath);
+}
 
 }  // namespace
-
-bool historyAllowed(const std::string& cachePath) {
-  return SETTINGS.shouldTrackReadingStats() && (cachePath.empty() || BookStatsTracking::isBookEnabled(cachePath));
-}
 
 std::string cachePathForBook(const std::string& bookPath) {
   // Mirrors the Epub and Xtc constructors (lib/Epub/Epub.cpp, lib/Xtc/Xtc.h).
