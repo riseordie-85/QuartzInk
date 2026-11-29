@@ -8,7 +8,6 @@
 #include <strings.h>
 
 #include <cstring>
-
 #include <functional>
 
 #include "BookmarkUtil.h"
@@ -104,7 +103,7 @@ void rollBackStatePath(const std::string& oldPath, const std::string& newPath, c
 }
 
 // Saved state that sits beside the book under its own name + suffix.
-constexpr const char* SIDECARS[] = {".key", ".rights"};
+constexpr const char* SIDECARS[] = {".key", ".rights", ".meta.json"};
 }  // namespace
 
 bool moveBookPreservingState(const std::string& oldPath, const std::string& newPath) {

@@ -160,11 +160,16 @@ void ReaderActivity::flushReaderSession() {
   // The history uses the id progress sync uses, so the server files a session under the same book.
   // Plugins always receive the binary id; hash the file only when one of the two needs it.
   const bool subscribed = pluginevents::anySubscriber(pluginevents::Event::ReaderSession);
+  // QuartzInk: with stats off, no reading history is kept, for sync either.
+  const bool logSession = readingstats::historyAllowed(getStatsCachePath());
   const bool binaryMatch = KOREADER_STORE.getMatchMethod() == DocumentMatchMethod::BINARY;
-  const std::string document = (subscribed || binaryMatch) ? KOReaderDocumentId::calculate(bookPath) : std::string();
-  readingSessionLog::append(binaryMatch ? document : KOReaderDocumentId::calculateFromFilename(bookPath), bookPath,
-                            getBookTitle(), readerSession.startTime(), readerSession.durationSeconds(),
-                            readerSession.startProgressBp(), readerSession.endProgressBp());
+  const std::string document =
+      (subscribed || (logSession && binaryMatch)) ? KOReaderDocumentId::calculate(bookPath) : std::string();
+  if (logSession) {
+    readingSessionLog::append(binaryMatch ? document : KOReaderDocumentId::calculateFromFilename(bookPath), bookPath,
+                              getBookTitle(), readerSession.startTime(), readerSession.durationSeconds(),
+                              readerSession.startProgressBp(), readerSession.endProgressBp());
+  }
 
   const bool validDocument =
       document.size() == 32 && std::all_of(document.begin(), document.end(), [](const unsigned char c) {

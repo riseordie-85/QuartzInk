@@ -33,6 +33,10 @@ BookReadingStats peekBook(const std::string& bookPath);
 // No-op when stats are off globally or for this book.
 void commitSession(const std::string& bookPath, const std::string& cachePath, const Session& session);
 
+// False when the user turned stats off, everywhere or for this book. Other
+// reading-history writers (CrossPoint's session log) honour it too.
+bool historyAllowed(const std::string& cachePath);
+
 // Marks the book finished once: book stats, global finished count and the
 // finished-books log. No-op when already finished or stats are off.
 void markFinished(const std::string& bookPath, const std::string& cachePath, const std::string& title);

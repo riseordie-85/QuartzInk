@@ -114,6 +114,7 @@ void CrossPointSettings::toJson(JsonDocument& doc) const {
   doc["longPressMenuFunction"] = longPressMenuFunction;
   doc["shortPwrBtn"] = shortPwrBtn;
   doc["doublePwrBtn"] = doublePwrBtn;
+  doc["doublePwrBtnShown"] = true;  // Saved by a build that offers it on every board (see fromJson).
 
   // Language -- managed by LanguageSelectActivity, not in SettingsList.
   // Stored as ISO code string ("EN", "DE", ...) for stability across enum reorders.
@@ -275,6 +276,14 @@ bool CrossPointSettings::fromJson(JsonVariantConst doc) {
                                      : (doc["doubleClickPwrLight"] | (uint8_t)1) ? (uint8_t)PWR_FRONTLIGHT
                                                                                  : (uint8_t)IGNORE;
   doublePwrBtn = clamp(doc["doublePwrBtn"] | legacyDoublePwrBtn, (uint8_t)SHORT_PWRBTN_COUNT, defaultDoublePwrBtn());
+  // QuartzInk 1.1 and earlier showed this setting only on the X4 Pro but saved
+  // its Frontlight default everywhere. Where it was hidden and now defaults to
+  // Ignore (X3, Picco), that saved value was never a choice: reset it once, so
+  // a short power press keeps acting at once rather than waiting for a second.
+  if (doc["doublePwrBtnShown"].isNull() && defaultDoublePwrBtn() == IGNORE && doublePwrBtn != IGNORE) {
+    doublePwrBtn = IGNORE;
+    needsResave = true;
+  }
   if (BoardConfig::hasHomeKey() && doc["homeButtonLongPressAction"].isNull() &&
       !doc["longPressMenuFunction"].isNull()) {
     static constexpr HomeButtonAction LEGACY[] = {HomeButtonAction::Sync,       HomeButtonAction::Ignore,
